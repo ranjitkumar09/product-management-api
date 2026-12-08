@@ -13,7 +13,8 @@ export const getAllProducts = (req, res, next) => {
       status: req.query.status,
       minPrice: req.query.minPrice ? Number(req.query.minPrice) : undefined,
       maxPrice: req.query.maxPrice ? Number(req.query.maxPrice) : undefined,
-      search: req.query.search
+      search: req.query.search,
+      inStock: req.query.inStock === 'true' ? true : req.query.inStock === 'false' ? false : undefined
     };
 
     Object.keys(filters).forEach(key => filters[key] === undefined && delete filters[key]);
