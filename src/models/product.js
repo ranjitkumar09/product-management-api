@@ -67,7 +67,7 @@ class ProductStore {
   }
 
   findAll(filters = {}) {
-    let results = Array.from(this.products.values());
+    let results = Array.from(this.products.values()).filter(p => !p.archivedAt);
 
     if (filters.category) {
       results = results.filter(p => p.category === filters.category);
@@ -89,12 +89,21 @@ class ProductStore {
         (p.description && p.description.toLowerCase().includes(searchLower))
       );
     }
+    if (filters.inStock === true) {
+      results = results.filter(p => p.stock > 0);
+    } else if (filters.inStock === false) {
+      results = results.filter(p => p.stock === 0);
+    }
 
     return results;
   }
 
   findById(id) {
-    return this.products.get(id) || null;
+    const product = this.products.get(id);
+    if (!product || product.archivedAt) {
+      return null;
+    }
+    return product;
   }
 
   findBySku(sku) {
@@ -125,7 +134,8 @@ class ProductStore {
       price: Number(data.price.toFixed(2)),
       stock: data.stock || 0,
       status: data.status || 'active',
-      createdAt: new Date()
+      createdAt: new Date(),
+      archivedAt: null
     };
 
     this.products.set(product.id, product);
@@ -134,7 +144,7 @@ class ProductStore {
 
   update(id, patch) {
     const product = this.products.get(id);
-    if (!product) {
+    if (!product || product.archivedAt) {
       return null;
     }
 
@@ -166,11 +176,22 @@ class ProductStore {
 
   delete(id) {
     const product = this.products.get(id);
-    if (!product) {
+    if (!product || product.archivedAt) {
       return false;
     }
-    this.products.delete(id);
+    product.archivedAt = new Date();
+    this.products.set(id, product);
     return true;
+  }
+
+  restore(id) {
+    const product = this.products.get(id);
+    if (!product || !product.archivedAt) {
+      return null;
+    }
+    product.archivedAt = null;
+    this.products.set(id, product);
+    return product;
   }
 }
 
