@@ -7,18 +7,6 @@ const createResponse = (success, data = null, error = null) => ({
   error
 });
 
-<<<<<<< HEAD
-export const getAllProducts = (req, res, next) => {
-  try {
-    const filters = {
-      category: req.query.category,
-      status: req.query.status,
-      minPrice: req.query.minPrice ? Number(req.query.minPrice) : undefined,
-      maxPrice: req.query.maxPrice ? Number(req.query.maxPrice) : undefined,
-      search: req.query.search,
-      inStock: req.query.inStock === 'true' ? true : req.query.inStock === 'false' ? false : undefined
-    };
-=======
 export const getAllProducts = catchAsync(async (req, res) => {
   const filters = {
     category: req.query.category,
@@ -28,7 +16,6 @@ export const getAllProducts = catchAsync(async (req, res) => {
     search: req.query.search,
     inStock: req.query.inStock === 'true' ? true : req.query.inStock === 'false' ? false : undefined
   };
->>>>>>> feature/catalogue-search
 
   Object.keys(filters).forEach(key => filters[key] === undefined && delete filters[key]);
 
